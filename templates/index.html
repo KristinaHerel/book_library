@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="page-header">
+
+    <h2>Список книг</h2>
+
+    <a href="/add" class="button">
+        + Добавить книгу
+    </a>
+
+</div>
+
+<table>
+
+    <tr>
+        <th>ID</th>
+        <th>Название</th>
+        <th>Автор</th>
+        <th>Год издания</th>
+        <th>Жанр</th>
+        <th>Действия</th>
+    </tr>
+
+    {% for book in books %}
+
+    <tr>
+        <td>{{ book.id }}</td>
+        <td>{{ book.title }}</td>
+        <td>{{ book.author }}</td>
+        <td>{{ book.year }}</td>
+        <td>{{ book.genre }}</td>
+
+        <td>
+
+            <a href="/edit/{{ book.id }}"
+               class="button">
+                Изменить
+            </a>
+
+            <form method="POST"
+                  action="/delete/{{ book.id }}"
+                  class="inline-form">
+
+                <button type="submit"
+                        class="button button-delete"
+                        onclick="return confirm('Удалить эту книгу?')">
+                    Удалить
+                </button>
+
+            </form>
+
+        </td>
+
+    </tr>
+
+    {% else %}
+
+    <tr>
+        <td colspan="6">Библиотека пока пуста</td>
+    </tr>
+
+    {% endfor %}
+
+</table>
+
+<p class="book-count">
+    Всего книг: {{ books | length }}
+</p>
+
+{% endblock %}
