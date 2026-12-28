@@ -19,6 +19,7 @@
 - Jinja2
 - HTML
 - CSS
+- SQLAlchemy
 
 ## Установка и запуск
 
