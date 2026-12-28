@@ -1,86 +1,71 @@
-import sqlite3
+from sqlalchemy import create_engine, String, Integer
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, Session
 
 
-def get_connection():
-    connection = sqlite3.connect("library.db")
-    connection.row_factory = sqlite3.Row
-    return connection
+engine = create_engine("sqlite:///library.db")
+
+
+class Base(DeclarativeBase):
+    pass
+
+
+class Book(Base):
+    __tablename__ = "books"
+
+    id: Mapped[int] = mapped_column(
+        Integer, primary_key=True, autoincrement=True
+    )
+
+    title: Mapped[str] = mapped_column(String, nullable=False)
+    author: Mapped[str] = mapped_column(String, nullable=False)
+    year: Mapped[int] = mapped_column(Integer, nullable=False)
+    genre: Mapped[str] = mapped_column(String, nullable=False)
 
 
 def init_db():
-    connection = get_connection()
-
-    connection.execute("""
-        CREATE TABLE IF NOT EXISTS books (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            title TEXT NOT NULL,
-            author TEXT NOT NULL,
-            year INTEGER NOT NULL,
-            genre TEXT NOT NULL
-        )
-    """)
-
-    connection.commit()
-    connection.close()
+    Base.metadata.create_all(engine)
 
 
 def get_books():
-    connection = get_connection()
-
-    books = connection.execute(
-        "SELECT * FROM books"
-    ).fetchall()
-
-    connection.close()
-
-    return books
-
-
-def add_book(title, author, year, genre):
-    connection = get_connection()
-
-    connection.execute("""
-        INSERT INTO books (title, author, year, genre)
-        VALUES (?, ?, ?, ?)
-    """, (title, author, year, genre))
-
-    connection.commit()
-    connection.close()
+    with Session(engine) as session:
+        return session.query(Book).all()
 
 
 def get_book(book_id):
-    connection = get_connection()
+    with Session(engine) as session:
+        return session.get(Book, book_id)
 
-    book = connection.execute(
-        "SELECT * FROM books WHERE id = ?",
-        (book_id,)
-    ).fetchone()
 
-    connection.close()
+def add_book(title, author, year, genre):
+    with Session(engine) as session:
+        book = Book(
+            title=title,
+            author=author,
+            year=year,
+            genre=genre
+        )
 
-    return book
+        session.add(book)
+        session.commit()
 
 
 def update_book(book_id, title, author, year, genre):
-    connection = get_connection()
+    with Session(engine) as session:
+        book = session.get(Book, book_id)
 
-    connection.execute("""
-        UPDATE books
-        SET title = ?, author = ?, year = ?, genre = ?
-        WHERE id = ?
-    """, (title, author, year, genre, book_id))
+        if book is not None:
+            book.title = title
+            book.author = author
+            book.year = year
+            book.genre = genre
 
-    connection.commit()
-    connection.close()
+            session.commit()
 
 
 def delete_book(book_id):
-    connection = get_connection()
+    with Session(engine) as session:
+        book = session.get(Book, book_id)
 
-    connection.execute(
-        "DELETE FROM books WHERE id = ?",
-        (book_id,)
-    )
-
-    connection.commit()
-    connection.close()
+        if book is not None:
+            session.delete(book)
+            session.commit()
